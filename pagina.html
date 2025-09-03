@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <!--
+    🚀 Pedri Fan Page – listo para GitHub Pages
+
+    Cómo usar:
+    1) Crea un repo en GitHub llamado, por ejemplo, pedri-fan.
+    2) Sube este archivo como index.html (en la raíz del repo).
+    3) Crea una carpeta /assets/pedri con tus fotos: pedri1.jpg, pedri2.jpg, pedri3.jpg, ...
+       Puedes cambiar rutas/nombres abajo sin problema.
+    4) Activa GitHub Pages (Settings ➜ Pages ➜ Deploy from a branch ➜ branch main /root).
+
+    Buenas prácticas incluidas:
+    - HTML semántico, SEO básico y meta Open Graph.
+    - Accesibilidad (labels, alt, roles, aria-*).
+    - CSS con variables (tema blaugrana), diseño responsive y animaciones suaves.
+    - JS sin librerías: carrusel, likes con localStorage, galería modal, trivia, confeti.
+    - Imágenes lazy-loading y sin bloqueo de render.
+    - Modo claro/oscuro (persistente).
+  -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pedri – Fan Page</title>
+  <meta name="description" content="Página interactiva y bonita para fans de Pedri (FC Barcelona)." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>💙❤️</text></svg>">
+  <!-- Open Graph -->
+  <meta property="og:title" content="Pedri – Fan Page" />
+  <meta property="og:description" content="Carruseles, juegos y todo el amor culé por Pedri." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/pedri/pedri1.jpg" />
+  <meta name="theme-color" content="#0A0A0B" />
+  <style>
+    :root{
+      --bg: #0b0b12;
+      --card: #131324;
+      --text: #f3f5ff;
+      --muted: #b9c1ff;
+      --accent: #e10600; /* rojo blaugrana */
+      --accent-2: #1a3dd6; /* azul blaugrana */
+      --gold: #ffbf00; /* brillo */
+      --shadow: 0 10px 30px rgba(0,0,0,.25);
+      --radius: 18px;
+    }
+    [data-theme="light"]{
+      --bg: #fafafa;
+      --card: #ffffff;
+      --text: #0c0c18;
+      --muted: #3c49a1;
+      --accent: #c30000;
+      --accent-2: #1734bb;
+      --gold: #aa7b00;
+      --shadow: 0 12px 24px rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 10% 0%, rgba(26,61,214,.25), transparent 50%),
+                  radial-gradient(1200px 800px at 90% 10%, rgba(225,6,0,.15), transparent 50%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a{color:inherit}
+    img{max-width:100%; display:block}
+    .container{width:min(1200px, 92%); margin-inline:auto}
+
+    /* Header */
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter: saturate(1.2) blur(8px);
+      background: color-mix(in oklab, var(--bg) 85%, transparent);
+      border-bottom: 1px solid color-mix(in oklab, var(--text) 10%, transparent);
+    }
+    .nav{display:flex; align-items:center; justify-content:space-between; padding:12px 0}
+    .brand{display:flex; gap:10px; align-items:center}
+    .badge{font-weight:700; letter-spacing:.5px; font-size:14px; padding:6px 10px; border-radius:999px; background:linear-gradient(90deg,var(--accent-2),var(--accent)); box-shadow: var(--shadow)}
+    .actions{display:flex; gap:10px}
+    .btn{cursor:pointer; border:none; border-radius:999px; padding:10px 14px; background:var(--card); color:var(--text); box-shadow: var(--shadow); transition: transform .15s ease, background .2s ease}
+    .btn:hover{transform: translateY(-2px)}
+
+    /* Hero */
+    .hero{display:grid; grid-template-columns: 1.1fr .9fr; gap:24px; padding:28px 0 10px}
+    .hero-card{background:linear-gradient(180deg, color-mix(in oklab, var(--card) 85%, transparent), var(--card)); border:1px solid color-mix(in oklab, var(--text) 12%, transparent); border-radius: var(--radius); overflow:hidden; box-shadow: var(--shadow)}
+    .hero-content{padding:26px}
+    .title{font-size: clamp(26px, 4vw, 42px); margin:0 0 6px; letter-spacing:.3px}
+    .subtitle{color:var(--muted); margin:0 0 14px}
+    .chips{display:flex; flex-wrap:wrap; gap:8px; margin: 12px 0 18px}
+    .chip{font-size:12px; padding:6px 10px; border-radius:999px; background: color-mix(in oklab, var(--accent-2) 20%, transparent); border:1px solid color-mix(in oklab, var(--text) 10%, transparent)}
+    .cta{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+
+    /* Carousel */
+    .carousel{position:relative; border-radius: var(--radius); overflow:hidden; height: 100%}
+    .carousel-track{display:flex; height:100%; transition: transform .5s ease}
+    .slide{min-width:100%; height:100%; position:relative; background:linear-gradient(135deg, rgba(26,61,214,.2), rgba(225,6,0,.15)); display:grid; place-items:center}
+    .slide img{width:100%; height:100%; object-fit:cover}
+    .carousel-btn{position:absolute; top:50%; transform: translateY(-50%); border:none; background:rgba(0,0,0,.35); color:#fff; padding:10px 12px; border-radius:999px; cursor:pointer}
+    .carousel-btn[aria-label="Anterior"]{left:10px}
+    .carousel-btn[aria-label="Siguiente"]{right:10px}
+    .dots{position:absolute; inset:auto 0 8px; display:flex; gap:8px; justify-content:center}
+    .dot{width:10px; height:10px; border-radius:50%; border:1px solid rgba(255,255,255,.7); background:rgba(255,255,255,.25); cursor:pointer}
+    .dot[aria-current="true"]{background:#fff}
+
+    /* Sections */
+    section{padding:34px 0}
+    .grid{display:grid; gap:18px}
+    .grid.cards{grid-template-columns: repeat(3, 1fr)}
+    .card{background: var(--card); border:1px solid color-mix(in oklab, var(--text) 12%, transparent); border-radius: var(--radius); padding:18px; box-shadow: var(--shadow)}
+    .card h3{margin:6px 0 8px}
+
+    /* Gallery */
+    .gallery{display:grid; grid-template-columns: repeat(4, 1fr); gap:10px}
+    .gallery img{aspect-ratio: 1/1; object-fit:cover; border-radius:14px; cursor:pointer; filter: saturate(1.05)}
+
+    /* Modal */
+    .modal{position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.65)}
+    .modal.open{display:grid}
+    .modal-img{max-width:min(1000px, 92vw); max-height: 86vh; border-radius:16px; box-shadow: var(--shadow)}
+
+    /* Trivia */
+    .quiz{display:grid; gap:10px}
+    .quiz .result{min-height:22px}
+
+    /* Footer */
+    footer{padding:30px 0 60px; color: color-mix(in oklab, var(--text) 70%, transparent)}
+    footer a{opacity:.9; text-decoration:none}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .hero{grid-template-columns: 1fr}
+      .grid.cards{grid-template-columns: 1fr 1fr}
+      .gallery{grid-template-columns: repeat(3, 1fr)}
+    }
+    @media (max-width: 640px){
+      .grid.cards{grid-template-columns: 1fr}
+      .gallery{grid-template-columns: repeat(2, 1fr)}
+      .badge{display:none}
+    }
+  </style>
+</head>
+<body>
+  <header role="banner">
+    <div class="container nav" aria-label="Barra de navegación">
+      <div class="brand">
+        <span class="badge" aria-hidden="true">💙❤️</span>
+        <strong>Pedri </strong>
+      </div>
+      <div class="actions">
+        <button class="btn" id="themeToggle" aria-pressed="false" aria-label="Cambiar tema">Modo claro/oscuro</button>
+        <a class="btn" href="#epico.jpg">Galería</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="main" tabindex="-1">
+    <section class="hero" aria-label="Presentación">
+      <article class="hero-card" aria-labelledby="t1">
+        <div class="hero-content">
+          <h1 class="title" id="t1">¡Hola, SARA Aqui esta tu pagina.! ✨</h1>
+          <p class="subtitle">Una página linda e interactiva para celebrar el talento de <strong>Pedri</strong> en el FC Barcelona.</p>
+          <div class="chips" aria-label="Etiquetas">
+            <span class="chip">FC Barcelona</span>
+            <span class="chip">Selección España</span>
+            <span class="chip">#8</span>
+            <span class="chip">Mediocampista</span>
+          </div>
+          <div class="cta">
+            <button class="btn" id="likeBtn" aria-pressed="false">❤️ ¡Me encanta!</button>
+            <button class="btn" id="confettiBtn">🎉 Celebrar</button>
+            <a class="btn" href="#trivia">🧠 Jugar trivia</a>
+          </div>
+        </div>
+      </article>
+      <aside class="hero-card carousel" aria-roledescription="carrusel" aria-label="Fotos destacadas de Pedri">
+        <div class="carousel-track" id="carouselTrack">
+          <!-- Reemplaza las rutas con tus imágenes -->
+            
+          <div class="slide"><img loading="lazy" src="celebrandogol.jpg" alt="Retrato de Pedri con la camiseta del Barça" /></div>
+          <div class="slide"><img loading="lazy" src="camiseta.jpg" alt="Pedri conduciendo el balón" /></div>
+        </div>
+        <button class="carousel-btn" aria-label="Anterior" id="prev">⟨</button>
+        <button class="carousel-btn" aria-label="Siguiente" id="next">⟩</button>
+        <div class="dots" role="tablist" aria-label="Indicadores" id="dots"></div>
+      </aside>
+    </section>
+
+    <section aria-label="Tarjetas de info">
+      <div class="grid cards">
+        <article class="card" role="article">
+          <h3>Estilo de juego</h3>
+          <p>Pase preciso, visión de juego y calma. Pedri brilla encontrando espacios y asociándose con sus compañeros.</p>
+        </article>
+        <article class="card">
+          <h3>Momentos mágicos</h3>
+          <p>Partidos donde marcó la diferencia con asistencias y control del ritmo. ¡Guarda tus momentos favoritos!</p>
+          <button class="btn" id="saveMoment">💾 Guardar mi momento</button>
+        </article>
+        <article class="card">
+          <h3>Mensaje para Pedri</h3>
+          <form id="fanMsg" class="quiz" aria-label="Escribe tu mensaje para Pedri">
+            <label for="msg">¿Qué te gustaría decirle?</label>
+            <input id="msg" name="msg" type="text" placeholder="Eres el mejor, Pedri" />
+            <button class="btn" type="submit">Enviar 💌</button>
+            <div class="result" id="msgResult" aria-live="polite"></div>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section id="galeria" aria-label="Galería de fotos">
+      <h2>Galería</h2>
+      <div class="gallery" id="gallery">
+        <!-- Añade tantas como quieras -->
+        <img loading="lazy" src="1 (1).jpeg" alt="Pedri posando con la camiseta" />
+        <img loading="lazy" src="2 (1).jpeg" alt="Pedri celebrando con el equipo" />
+        <img loading="lazy" src="3 (1).jpeg" alt="Primer plano de Pedri sonriendo" />
+        <img loading="lazy" src="4 (1).jpeg" alt="Pedri controlando la pelota" />
+        <img loading="lazy" src="5 (1).jpeg" alt="Pedri con la selección" />
+        <img loading="lazy" src="6 (1).jpeg" alt="Pedri saludando a la afición" />
+        <img loading="lazy" src="8.jpeg" alt="Pedri durante un entrenamiento" />
+        <img loading="lazy" src="7.jpeg" alt="Pedri celebrando un gol importante" />
+      </div>
+      <div class="modal" id="modal" aria-hidden="true" role="dialog" aria-label="Vista ampliada">
+        <img class="modal-img" id="modalImg" alt="Imagen ampliada" />
+      </div>
+    </section>
+
+    <section id="trivia" aria-label="Trivia de Pedri">
+      <h2>Trivia</h2>
+      <div class="card">
+        <div class="quiz" id="quiz">
+          <p><strong>Pregunta:</strong> ¿Qué dorsal usa Pedri en el Barça?</p>
+          <div>
+            <label><input type="radio" name="q1" value="6"> 6</label>
+          </div>
+          <div>
+            <label><input type="radio" name="q1" value="8"> 8</label>
+          </div>
+          <div>
+            <label><input type="radio" name="q1" value="10"> 10</label>
+          </div>
+          <button class="btn" id="checkQuiz">Comprobar</button>
+          <div class="result" id="quizResult" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Más cositas lindas">
+      <div class="grid cards">
+        <article class="card">
+          <h3>💙❤️ Corazones</h3>
+          <p>Haz click para soltar corazones en la pantalla.</p>
+          <button class="btn" id="heartsBtn">Lluvia de corazones</button>
+        </article>
+        <article class="card">
+          <h3>⭐ Brillos</h3>
+          <p>Agrega un toque mágico con estrellitas animadas.</p>
+          <button class="btn" id="sparkleBtn">Brillar</button>
+        </article>
+        <article class="card">
+          <h3>🗂️ Recuerdos</h3>
+          <p>Tus momentos guardados aparecerán aquí:</p>
+          <ul id="momentsList"></ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container" role="contentinfo">
+    Hecho con cariño para ti mi niña no definida. . ✨
+    <br />
+
+  </footer>
+
+  <script>
+    // ===== Helpers =====
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    // ===== Persistencia de tema =====
+    const themeToggle = $('#themeToggle');
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') document.documentElement.setAttribute('data-theme','light');
+    themeToggle.setAttribute('aria-pressed', savedTheme === 'light');
+    themeToggle.addEventListener('click', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      document.documentElement.toggleAttribute('data-theme');
+      const newTheme = isLight ? 'dark' : 'light';
+      if (newTheme === 'light') document.documentElement.setAttribute('data-theme','light');
+      else document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('theme', newTheme);
+      themeToggle.setAttribute('aria-pressed', newTheme === 'light');
+    });
+
+    // ===== Botón Me encanta (like) =====
+    const likeBtn = $('#likeBtn');
+    let likes = Number(localStorage.getItem('likes') || 0);
+    const renderLikes = () => likeBtn.innerText = `❤️ ¡Me encanta (${likes})!`;
+    renderLikes();
+    likeBtn.addEventListener('click', () => {
+      likes++; localStorage.setItem('likes', String(likes)); renderLikes();
+      burstConfetti(12);
+    });
+
+    // ===== Confeti simple =====
+    const confettiBtn = $('#confettiBtn');
+    confettiBtn.addEventListener('click', () => burstConfetti(24));
+    function burstConfetti(n=20){
+      for(let i=0;i<n;i++){
+        const p=document.createElement('span');
+        p.textContent = ['💙','❤️','⭐','✨'][Math.floor(Math.random()*4)];
+        p.style.position='fixed';
+        p.style.left = (window.innerWidth/2 + (Math.random()*160-80)) + 'px';
+        p.style.top = (window.innerHeight/2 + (Math.random()*80-40)) + 'px';
+        p.style.fontSize = (18 + Math.random()*18) + 'px';
+        p.style.transition='transform 1s ease, opacity 1s ease';
+        p.style.zIndex=9999; p.style.pointerEvents='none';
+        document.body.appendChild(p);
+        requestAnimationFrame(()=>{
+          p.style.transform = `translate(${(Math.random()*2-1)*220}px, ${200+Math.random()*160}px) rotate(${Math.random()*360}deg)`;
+          p.style.opacity = '0';
+        });
+        setTimeout(()=>p.remove(), 1100);
+      }
+    }
+
+    // ===== Carrusel accesible =====
+    const track = $('#carouselTrack');
+    const slides = $$('#carouselTrack .slide');
+    const prev = $('#prev');
+    const next = $('#next');
+    const dots = $('#dots');
+    let idx = 0;
+
+    function makeDots(){
+      dots.innerHTML = '';
+      slides.forEach((_,i)=>{
+        const b=document.createElement('button');
+        b.className='dot';
+        b.role='tab';
+        b.setAttribute('aria-label', `Ir a la foto ${i+1}`);
+        b.addEventListener('click', ()=>goTo(i));
+        dots.appendChild(b);
+      });
+    }
+    function update(){
+      track.style.transform = `translateX(${-idx*100}%)`;
+      [...dots.children].forEach((d,i)=>d.setAttribute('aria-current', i===idx));
+    }
+    function goTo(i){ idx = (i+slides.length)%slides.length; update(); }
+
+    prev.addEventListener('click', ()=>goTo(idx-1));
+    next.addEventListener('click', ()=>goTo(idx+1));
+    makeDots(); update();
+
+    // Swipe en móvil
+    let startX=null;
+    track.addEventListener('touchstart', e=> startX = e.touches[0].clientX, {passive:true});
+    track.addEventListener('touchmove', e=>{
+      if(startX===null) return;
+      const dx = e.touches[0].clientX - startX;
+      if (Math.abs(dx)>50){
+        goTo(idx + (dx<0?1:-1)); startX=null;
+      }
+    }, {passive:true});
+    track.addEventListener('touchend', ()=> startX=null);
+
+    // ===== Galería modal =====
+    const modal = $('#modal');
+    const modalImg = $('#modalImg');
+    $$('#gallery img').forEach(img=>{
+      img.addEventListener('click', ()=>{
+        modalImg.src = img.src;
+        modalImg.alt = img.alt;
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden','false');
+      });
+    });
+    modal.addEventListener('click', (e)=>{
+      if(e.target===modal || e.target===modalImg){
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden','true');
+      }
+    });
+    document.addEventListener('keydown', e=>{
+      if(e.key==='Escape' && modal.classList.contains('open')){
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden','true');
+      }
+    });
+
+    // ===== Form mensaje fan =====
+    const fanMsg = $('#fanMsg');
+    const msgResult = $('#msgResult');
+    fanMsg.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const text = (new FormData(fanMsg)).get('msg')?.toString().trim();
+      if(!text){ msgResult.textContent = 'Escribe un mensaje bonito 💌'; return; }
+      const list = JSON.parse(localStorage.getItem('fanMessages')||'[]');
+      list.push({text, at: Date.now()});
+      localStorage.setItem('fanMessages', JSON.stringify(list));
+      msgResult.textContent = '¡Mensaje guardado! 💙❤️';
+      fanMsg.reset();
+    });
+
+    // ===== Guardar momentos =====
+    const saveMomentBtn = $('#saveMoment');
+    const momentsList = $('#momentsList');
+    function renderMoments(){
+      const list = JSON.parse(localStorage.getItem('moments')||'[]');
+      momentsList.innerHTML = list.map(m=>`<li>📌 ${m}</li>`).join('');
+    }
+    saveMomentBtn.addEventListener('click', ()=>{
+      const txt = prompt('Describe tu momento favorito de Pedri ✨');
+      if(!txt) return;
+      const list = JSON.parse(localStorage.getItem('moments')||'[]');
+      list.push(txt);
+      localStorage.setItem('moments', JSON.stringify(list));
+      renderMoments();
+    });
+    renderMoments();
+
+    // ===== Trivia simple =====
+    const checkQuiz = $('#checkQuiz');
+    const quizResult = $('#quizResult');
+    checkQuiz.addEventListener('click', ()=>{
+      const ans = (document.querySelector('input[name="q1"]:checked')||{}).value;
+      if(!ans){ quizResult.textContent='Elige una respuesta 😊'; return; }
+      if(ans==='8'){ quizResult.textContent='¡Correcto! 🔥'; burstConfetti(16); }
+      else{ quizResult.textContent='Casi... intenta de nuevo 🥹'; }
+    });
+
+    // ===== Corazones y brillos =====
+    const heartsBtn = $('#heartsBtn');
+    const sparkleBtn = $('#sparkleBtn');
+
+    heartsBtn.addEventListener('click', ()=>{
+      for(let i=0;i<24;i++){
+        createFloaty('❤️');
+      }
+    });
+    sparkleBtn.addEventListener('click', ()=>{
+      for(let i=0;i<36;i++){
+        createFloaty(Math.random()>.5?'✨':'⭐');
+      }
+    });
+
+    function createFloaty(char){
+      const s=document.createElement('span'); s.textContent=char;
+      s.style.position='fixed';
+      s.style.left = Math.random()*window.innerWidth + 'px';
+      s.style.top = (window.innerHeight + 20) + 'px';
+      s.style.fontSize = (16 + Math.random()*20)+'px';
+      s.style.transition='transform 2.2s ease, opacity 2.2s ease';
+      s.style.opacity='.95'; s.style.zIndex=9999; s.style.pointerEvents='none';
+      document.body.appendChild(s);
+      const dx = (Math.random()*2-1)*80; const dy = - (160 + Math.random()*180);
+      requestAnimationFrame(()=>{
+        s.style.transform = `translate(${dx}px, ${dy}px)`;
+        s.style.opacity='0';
+      });
+      setTimeout(()=>s.remove(), 2300);
+    }
+  </script>
+</body>
+</html>
